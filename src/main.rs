@@ -428,7 +428,7 @@ unsafe fn run() {
                     effects.click(at.x as f64, at.y as f64, now);
                 }
                 if is(settings::SOUND) {
-                    sense::click(material);
+                    sense::click(material, get(settings::SOUND_PROFILE) as usize);
                 }
             }
             let here = (g.x.x + 4.0 * c as f64, g.y.x + 6.0 * c as f64);
