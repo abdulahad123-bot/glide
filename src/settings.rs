@@ -6,7 +6,7 @@ use windows_sys::Win32::System::Registry::*;
 use windows_sys::core::w;
 
 /// name, default, lowest, highest
-pub const KEYS: [(&str, u32, u32, u32); 25] = [
+pub const KEYS: [(&str, u32, u32, u32); 26] = [
     ("on", 1, 0, 1),
     ("feel", 1, 0, 2),
     ("material", 0, 0, 3),
