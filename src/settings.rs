@@ -32,6 +32,7 @@ pub const KEYS: [(&str, u32, u32, u32); 25] = [
     ("typing", 1, 0, 1),
     ("contrast", 0, 0, 1),
     ("dot", 0, 0, 1),
+    ("sound_profile", 0, 0, 2),
 ];
 pub const ON: usize = 0;
 pub const FEEL: usize = 1;
@@ -66,6 +67,8 @@ pub const TYPING: usize = 22;
 pub const CONTRAST: usize = 23;
 /// A dot where the mouse really is.
 pub const DOT: usize = 24;
+/// 0: material tick, 1: soft UI, 2: mechanical click.
+pub const SOUND_PROFILE: usize = 25;
 
 pub type Values = [u32; KEYS.len()];
 
