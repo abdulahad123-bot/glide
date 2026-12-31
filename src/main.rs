@@ -294,6 +294,37 @@ unsafe fn run() {
             // hidden because of typing: stay as long as there is a badge to show
             let shape = kept.step(shape, gone, &sense::Hands::now(), now).filter(|_| !gone || !parts.is_empty());
             let showing = gone || info.flags == CURSOR_SHOWING;
+            // Over the taskbar / Start menu our overlay cannot go above Windows' own layer, so
+            // instead of handing the default cursor back, the system cursor itself wears a
+            // still picture of Glide there. The overlay hides, but the cursor stays Glide.
+            if covered && (shape.is_some() || matches!(worn, Some(Some(_)))) && is(settings::ON) && readable && showing && !asked {
+                let costume = Some((material, get(settings::SIZE), scale.to_bits(), dark));
+                if worn != Some(costume) {
+                    for (_, shape, id) in known {
+                        SetSystemCursor(picture(&mut artist, shape, material, scale, dark), id);
+                    }
+                    worn = Some(costume);
+                }
+                if hidden {
+                    MagShowSystemCursor(1);
+                    hidden = false;
+                }
+                for w in [&mut fx_window, &mut tag_window, &mut cursor, &mut dot_window] {
+                    w.hide();
+                }
+                effects.clear();
+                eye.close();
+                waiting = None;
+                MsgWaitForMultipleObjects(0, null(), 0, 30, QS_ALLINPUT);
+                continue;
+            }
+            // Leaving the Start menu: our own picture is what GetCursorInfo sees, so hand the
+            // real cursors back once and let the next pass pick the overlay up again.
+            if !covered && shape.is_none() && matches!(worn, Some(Some(_))) && !still {
+                undress();
+                worn = None;
+                continue;
+            }
             let shape = shape.filter(|_| is(settings::ON) && readable && showing && !covered && !asked);
             // recorders draw Windows' own cursor even while it is hidden, so while we draw it wears something else
             let costume = still.then(|| (material, get(settings::SIZE), scale.to_bits(), dark));
