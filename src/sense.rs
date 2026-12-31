@@ -222,7 +222,7 @@ fn tick(material: usize, profile: usize) -> Vec<u8> {
 
 pub fn click(material: usize) {
     static SOUNDS: OnceLock<[Vec<u8>; 5]> = OnceLock::new();
-    let wav = &SOUNDS.get_or_init(|| [0, 1, 2, 3, 4].map(tick))[material];
+    let wav = &SOUNDS.get_or_init(|| [0, 1, 2, 3, 4].map(|m| tick(m, 0)))[material];
     unsafe { PlaySoundW(wav.as_ptr() as _, null_mut(), SND_MEMORY | SND_ASYNC | SND_NODEFAULT) };
 }
 
