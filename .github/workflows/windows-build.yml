@@ -1,0 +1,67 @@
+name: Windows x64 build
+
+on:
+  push:
+    branches: [master, glide-enhanced]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install MinGW and NSIS
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-toolchain
+
+      - name: Add MinGW to PATH
+        shell: pwsh
+        run: echo "C:\msys64\mingw64\bin" >> $env:GITHUB_PATH
+
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis --yes --no-progress
+
+      - name: Set up Rust GNU toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+
+      - name: Run tests
+        run: cargo test --target x86_64-pc-windows-gnu
+
+      - name: Build Glide binaries
+        run: cargo build --release --bins --target x86_64-pc-windows-gnu
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release | Out-Null
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
+          $makensis = Get-Command makensis.exe -ErrorAction Stop
+          & $makensis.Source "-DVERSION=$version" installer/glide.nsi
+          if ($LASTEXITCODE -ne 0) { throw "NSIS installer build failed" }
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Glide-Windows-x64-installer
+          path: release/Glide_*_setup.exe
+          if-no-files-found: error
+
+      - name: Upload portable binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: Glide-Windows-x64-binaries
+          path: |
+            target/x86_64-pc-windows-gnu/release/Glide.exe
+            target/x86_64-pc-windows-gnu/release/GlidePanel.exe
+          if-no-files-found: error
