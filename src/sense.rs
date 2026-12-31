@@ -407,7 +407,7 @@ mod tests {
     #[test]
     fn the_sounds_are_valid_and_quiet() {
         for m in 0..5 {
-            let wav = tick(m);
+            let wav = tick(m, 0);
             assert_eq!(wav.len(), 44 + u32::from_le_bytes(wav[40..44].try_into().unwrap()) as usize);
             let loudest = wav[44..].as_chunks::<2>().0.iter().map(|s| i16::from_le_bytes(*s).unsigned_abs()).max().unwrap();
             assert!((500..5000).contains(&loudest), "{loudest}");
