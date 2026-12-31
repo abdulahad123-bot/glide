@@ -189,9 +189,9 @@ fn language() -> String {
 }
 
 /// A short tick with the character of the material, as a WAV file in memory.
-fn tick(material: usize) -> Vec<u8> {
+fn tick(material: usize, profile: usize) -> Vec<u8> {
     const RATE: u32 = 44100;
-    let (pitch, len) = [(900.0, 0.06), (1700.0, 0.12), (520.0, 0.06), (260.0, 0.06f32), (900.0, 0.06)][material];
+    let (pitch, len, volume, decay) = match profile {\n        1 => ([(1250.0, 0.035), (1550.0, 0.045), (820.0, 0.035), (620.0, 0.035), (1250.0, 0.035)][material].0, [(1250.0, 0.035), (1550.0, 0.045), (820.0, 0.035), (620.0, 0.035), (1250.0, 0.035)][material].1, 0.075, 11.0),\n        2 => ([(480.0, 0.075), (720.0, 0.085), (360.0, 0.075), (280.0, 0.075), (480.0, 0.075)][material].0, [(480.0, 0.075), (720.0, 0.085), (360.0, 0.075), (280.0, 0.075), (480.0, 0.075)][material].1, 0.16, 5.0),\n        _ => { let (p, l) = [(900.0, 0.06), (1700.0, 0.12), (520.0, 0.06), (260.0, 0.06), (900.0, 0.06)][material]; (p, l, 0.12, 7.0) }\n    };
     let mut turn = 0.0f32;
     let samples: Vec<u8> = (0..(len * 1.2 * RATE as f32) as u32)
         .flat_map(|i| {
@@ -199,7 +199,7 @@ fn tick(material: usize) -> Vec<u8> {
             turn += pitch * 0.55f32.powf((t / 0.05).min(1.0)) / RATE as f32;
             let wave = (turn * std::f32::consts::TAU).sin();
             let start = (t / 0.001).min(1.0); // no pop at the beginning
-            ((wave * start * (-t * 7.0 / len).exp() * 0.12 * 32767.0) as i16).to_le_bytes()
+            ((wave * start * (-t * decay / len).exp() * volume * 32767.0) as i16).to_le_bytes()
         })
         .collect();
     let mut wav = Vec::with_capacity(44 + samples.len());
